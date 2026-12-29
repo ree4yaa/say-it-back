@@ -44,29 +44,14 @@ body {
   line-height: 1.5;
 }
 
-body::before,
-body::after {
-  content: "";
-  position: fixed;
-  width: 600px;
-  height: 600px;
-  border-radius: 50%;
-  filter: blur(120px);
-  z-index: -1;
-  opacity: 0.2;
-  pointer-events: none;
+button {
+  font-family: inherit;
 }
 
-body::before {
-  background: #6366f1;
-  top: -10%;
-  left: -5%;
-}
-
-body::after {
-  background: #a855f7;
-  bottom: -10%;
-  right: -5%;
+h1,
+h2,
+p{
+  margin: 0;
 }
 
 @keyframes move {
