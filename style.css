@@ -185,25 +185,19 @@ p{
   box-shadow: var(--shadow-lift);
 }
 
-textarea {
-  width: 100%;
-  background: rgba(0, 0, 0, 0.3);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  color: #fff8fa;
-  border-radius: 14px;
-  padding: 20px;
-  margin: 12px 0;
-  font-size: 1rem;
-  text-align: left;
-  min-height: 260px;
-  resize: vertical;
-  display: block;
-  outline: none;
+/*Main layout*/
+.main {
+  position: relative;
+  z-index: 10;
+  max-width: 80rem;
+  margin: 0 auto;
+  padding: 2.5rem 1.25rem 4rem;
 }
 
-textarea:focus {
-  border-color: #6366f1;
-  box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.15);
+@media (min-width: 640px) {
+  .main {
+    padding: 3.5rem 2rem 5rem;
+  }
 }
 
 .analysis-heading {
