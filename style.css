@@ -622,154 +622,154 @@ p{
   overflow: hidden;
 }
 
-.theme-btn:hover {
-  background: rgba(255, 255, 255, 0.1);
-  transform: scale(1.08);
-  border-color: #6366f1;
-}
-
-.btn-outline,
-#analyzeBtn2,
-#loginBtn {
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  color: white;
-  padding: 8px 16px;
-  border-radius: 8px;
-  cursor: pointer;
-  font-size: 0.85rem;
-  transition: all 0.2s ease;
-}
-
-#analyzeBtn2 {
-  width: fit-content;
-  min-width: 110px;
-  height: 44px;
-  margin-top: auto;
-}
-
-.btn-outline:hover,
-#analyzeBtn2:hover,
-#loginBtn:hover {
-  background: rgba(255, 255, 255, 0.1);
-  border-color: rgba(255, 255, 255, 0.2);
-}
-
-.logout-btn {
-  background: rgba(239, 68, 68, 0.1);
-  border: 1px solid rgba(239, 68, 68, 0.2);
-  color: #ef4444;
-  padding: 6px 14px;
-  border-radius: 8px;
-  font-size: 0.8rem;
-  cursor: pointer;
-}
-
-/* Modal */
-.modal-overlay {
-  display: none;
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  background: rgba(0, 0, 0, 0.8);
-  z-index: 1000;
+/* Confirm dialog */
+.confirm-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  display: flex;
   align-items: center;
   justify-content: center;
+  background: rgba(255, 255, 255, 0.8);
+  padding: 1.5rem;
 }
 
-.modal-card {
-  padding: 2rem;
-  border-radius: 12px;
-  max-width: 400px;
-  width: 90%;
-  position: relative;
-  background: #131624;
-  color: #f8fafc;
+.confirm-dialog {
+  width: 100%;
+  max-width: 260px;
+  border: 1px solid var(--lav-200);
+  border-radius: 0.75rem;
+  background: #ffffff;
+  box-shadow: var(--shadow-lift);
+  padding: 1.25rem;
+  text-align: center;
+  animation: scale-in 0.18s ease-out both;
 }
 
-.dark .modal-card {
-  background: #1f1f1f;
-  color: #eee;
+.confirm-title {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--ink-900);
 }
 
-.tab-btn {
-  padding: 8px 16px;
+.confirm-text {
+  margin-top: 0.25rem;
+  font-size: 0.78125rem;
+  color: var(--ink-500);
+  line-height: 1.6;
+}
+
+.confirm-buttons {
+  margin-top: 1rem;
+  display: flex;
+  gap: 0.5rem;
+}
+
+.btn-cancel,
+.btn-confirm-clear {
+  flex: 1;
   cursor: pointer;
-  border: none;
-  border-radius: 4px;
-  margin-right: 5px;
+  border-radius: 0.5rem;
+  padding: 0.5rem 0;
+  font-size: 0.78125rem;
+  font-weight: 500;
+  font-family: inherit;
+  transition: background 0.2s;
 }
 
-.tab-btn.active {
-  background: #6366f1;
-  color: #fff;
+.btn-cancel {
+  border: 1px solid var(--lav-200);
+  background: #ffffff;
+  color: var(--ink-700);
+}
+
+.btn-cancel:hover {
+  background: var(--lav-50);
+}
+
+.btn-confirm-clear {
+  border: none;
+  background: var(--red-500);
+  color: #ffffff;
+}
+
+.btn-confirm-clear:hover {
+  background: var(--red-600);
+}
+
+@keyframes emoji-pop {
+  0% {
+    scale: 1;
+  }
+  35% {
+    scale: 1.45;
+    rotate: -8deg;
+  }
+  70% {
+    scale: 0.92;
+    rotate: 6deg;
+  }
+  100% {
+    scale: 1;
+    rotate: 0deg;
+  }
+}
+
+.emoji-pop {
+  animation: emoji-pop 0.55s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
 /* Animations */
-@keyframes gradientMove {
-  0% { background-position: 0% 50%; }
-  50% { background-position: 100% 50%; }
-  100% { background-position: 0% 50%; }
-}
-
-.analysis-header {
-  background: linear-gradient(-45deg, #ee7752, #e73c7e, #23a6d5, #23d5ab);
-  background-size: 400% 400%;
-  animation: gradientMove 15s ease infinite;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-}
-
-.emoji-icon:hover {
-  transform: scale(1.2) translateY(-5px);
-  transition: transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-}
-
-.e1 { top: 15%; left: 10%; animation-duration: 25s; }
-.e2 { top: 60%; left: 85%; animation-duration: 30s; }
-.e3 { top: 80%; left: 20%; animation-duration: 22s; }
-.e4 { top: 10%; left: 70%; animation-duration: 28s; }
-
-@keyframes float-around {
-  from { transform: translate(0, 0) rotate(0deg); }
-  to { transform: translate(50px, 100px) rotate(20deg); }
-}
-
-/* Tablet & Mobile */
-@media (max-width: 1024px) {
-  .container {
-    grid-template-columns: 1fr;
-    margin: 24px auto;
-    padding: 0 16px;
+@keyframes scale-in {
+  from {
+    opacity: 0;
+    transform: scale(0.96) translateY(6px);
   }
-
-  .card {
-    min-height: auto;
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
   }
 }
 
-@media (max-width: 768px) {
-  .emoji-bar,
-  .floating-emoji {
-    display: none;
+@keyframes fade-in-up {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
   }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
 
-  .card {
-    padding: 1.5rem;
-    border-radius: 16px;
-  }
+/* Scrollbars */
+.thin-scroll::-webkit-scrollbar,
+.analysis-body::-webkit-scrollbar,
+.history-list::-webkit-scrollbar,
+.rewrite-box::-webkit-scrollbar {
+  width: 6px;
+}
 
-  h2 {
-    font-size: 1.5rem;
-    margin-left: 0;
-  }
+.thin-scroll::-webkit-scrollbar-track,
+.analysis-body::-webkit-scrollbar-track,
+.history-list::-webkit-scrollbar-track,
+.rewrite-box::-webkit-scrollbar-track {
+  background: transparent;
+}
 
-  textarea {
-    font-size: 16px;
-    min-height: 180px;
-  }
+.thin-scroll::-webkit-scrollbar-thumb,
+.analysis-body::-webkit-scrollbar-thumb,
+.history-list::-webkit-scrollbar-thumb,
+.rewrite-box::-webkit-scrollbar-thumb {
+  background: #dcd9ee;
+  border-radius: 9999px;
+}
+
+.thin-scroll::-webkit-scrollbar-thumb:hover,
+.analysis-body::-webkit-scrollbar-thumb:hover,
+.history-list::-webkit-scrollbar-thumb:hover,
+.rewrite-box::-webkit-scrollbar-thumb:hover {
+  background: #c6c0e6;
 }
 
 .emoji-layer {
@@ -784,15 +784,22 @@ p{
   position: absolute;
   width: 28px;
   height: 28px;
+  font-size: 1.5rem;
+  line-height: 1;
   object-fit: contain;
-  image-rendering: pixelated; /* keeps tiny base64 sprites crisp instead of blurry */
-  opacity: 0.75;
-  pointer-events: none;
   user-select: none;
-  animation: emojiFloat 6s ease-in-out infinite;
+  pointer-events: none;
+  opacity: 0.9;
+  will-change: transform;
 }
 
-/* Spread them around the edges so they stay out of your 3 cards */
+.header,
+.container {
+  position: relative;
+  z-index: 1;
+}
+
+
 .e1 { top: 14%; left: 4%;  animation-delay: 0s; }
 .e2 { top: 28%; left: 8%;  animation-delay: -1.2s; }
 .e3 { top: 58%; left: 3%;  animation-delay: -2.4s; }
@@ -801,6 +808,7 @@ p{
 .e6 { top: 38%; right: 3%; animation-delay: -2.1s; }
 .e7 { top: 64%; right: 6%; animation-delay: -3.3s; }
 .e8 { bottom: 14%; right: 4%; animation-delay: -4.5s; }
+.e9 { bottom: 0%; right: 20%; animation-delay: -0.9s; }
 
 @keyframes emojiFloat {
   0%, 100% { transform: translateY(0px) rotate(-3deg); }
