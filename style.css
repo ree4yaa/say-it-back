@@ -435,3 +435,42 @@ textarea:focus {
     min-height: 180px;
   }
 }
+
+.emoji-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+}
+
+.floating-emoji {
+  position: absolute;
+  width: 28px;
+  height: 28px;
+  object-fit: contain;
+  image-rendering: pixelated; /* keeps tiny base64 sprites crisp instead of blurry */
+  opacity: 0.75;
+  pointer-events: none;
+  user-select: none;
+  animation: emojiFloat 6s ease-in-out infinite;
+}
+
+/* Spread them around the edges so they stay out of your 3 cards */
+.e1 { top: 14%; left: 4%;  animation-delay: 0s; }
+.e2 { top: 28%; left: 8%;  animation-delay: -1.2s; }
+.e3 { top: 58%; left: 3%;  animation-delay: -2.4s; }
+.e4 { bottom: 12%; left: 9%; animation-delay: -3.6s; }
+.e5 { top: 16%; right: 5%; animation-delay: -0.8s; }
+.e6 { top: 38%; right: 3%; animation-delay: -2.1s; }
+.e7 { top: 64%; right: 6%; animation-delay: -3.3s; }
+.e8 { bottom: 14%; right: 4%; animation-delay: -4.5s; }
+
+@keyframes emojiFloat {
+  0%, 100% { transform: translateY(0px) rotate(-3deg); }
+  50%      { transform: translateY(-14px) rotate(3deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .floating-emoji { animation: none; }
+}
