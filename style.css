@@ -93,18 +93,14 @@ p{
   justify-content: space-between;
 }
 
-.logo {
-  font-size: 20px;
-  font-weight: 600;
-  display: flex;
-  align-items: center;
-  gap: 8px;
+@media (min-width: 640px) {
+  .navbar-inner {
+    padding: 0 2rem;
+  }
 }
 
-.logo-container {
-  display: flex;
-  align-items: center;
-  gap: 12px;
+.brand:hover {
+  opacity: 0.8;
 }
 
 .logo-text {
