@@ -1,3 +1,4 @@
+/*BASE*/
 :root {
   --lav-50: #f7f5ff;
   --lav-100: #f0edff;
@@ -54,9 +55,22 @@ p{
   margin: 0;
 }
 
-@keyframes move {
-  from { transform: translate(0, 0) scale(1); }
-  to { transform: translate(100px, 100px) scale(1.2); }
+/*Floating emojis*/
+.floating-emoji {
+  position: absolute;
+  z-index: 0;
+  pointer-events: none;
+  user-select: none;
+  line-height: 1;
+  display: none;
+  transform: translate(0,0) rotate(0deg) scale(1);
+  transition: transform 0.3s ease out;
+}
+
+@media (min-width: 768px) {
+  .floating-emoji {
+    display: block;
+  }
 }
 
 /* Header */
