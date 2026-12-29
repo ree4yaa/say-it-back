@@ -281,6 +281,14 @@ p{
   height: 100%;
 }
 
+.card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--lav-100);
+  padding: 1rem 1.5rem;
+}
+
 /* History */
 #historyList {
   display: flex;
@@ -289,6 +297,35 @@ p{
   width: 100%;
   justify-content: flex-start;
   margin-top: 8px;
+}
+
+.card-title {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+}
+
+.card-title-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 0.5rem;
+  background: var(--lav-100);
+  color: var(--lav-600);
+}
+
+.card-title h2 {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--ink-900);
+}
+
+.card-body {
+  padding: 1.5rem;
+  flex: 1;
 }
 
 .history-item {
