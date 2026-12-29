@@ -6,7 +6,7 @@
   --lav-400: #b0a3f6;
   --lav-500: #9787ee;
   --lav-600: #7c69dc;
-  --ink-900: #211d33;
+  --ink-900: #363440;
   --ink-700: #413b5a;
   --ink-500: #6c6787;
   --ink-400: #8c88a3;
@@ -33,14 +33,15 @@ html {
 
 body {
   margin: 0;
-  width: 100%;
   min-height: 100vh;
-  background-color: #05070f;
-  color: #f8fafc;
-  display: flex;
-  flex-direction: column;
-  overflow-x: hidden;
-  position: relative;
+  background-color: #ffffff;
+  background-image: radial-gradient(circle, #d8d5e5 1px, transparent 1px);
+  background-size: 20px 20px;
+  background-position: 0 0;
+  color: var(--ink-900);
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  font-size: 16px;
+  line-height: 1.5;
 }
 
 body::before,
