@@ -10,445 +10,133 @@
 </head>
 
 <body>
-  <button class="btn-gradient" id="analyzeBtn">
-    <span class="loader" id="loader"></span>
-  </button>
+    <!-- Floating emojis -->
+    <span class="floating-emoji" href="data:image/png;base64,R0lGODlhDgAPALMIAP9mAP//mcyZM/9mMwAAADMzM8wzAP/MZv///wAAAAAAAAAAAAAAAAAAAAAAAAAAACH/C05FVFNDQVBFMi4wAwEAAAAh+QQFMgAIACwAAAAADgAPAAAEQBDJSSsy9lIz8O4T1xmk6F3HYaisKq1BnM4pVhwBQR/6UVy33ayAWd10SJ/AE+Q5BYIf4reiQW2bUinD7Xq/iAgAIfkEBWQACAAsAwAFAAcABQAABA+QhEOPrJhoTQn4RLUJQgQAOw==" data-top="16%" data-left="4%" data-size="38" data-desktop-only="true"></span>
+    <span class="floating-emoji" data-emoji="💬" data-top="70%" data-left="2.5%" data-size="32" data-desktop-only="true"></span>
+    <span class="floating-emoji" data-emoji="🪄" data-top="30%" data-left="94%" data-size="36" data-desktop-only="true"></span>
+    <span class="floating-emoji" data-emoji="📎" data-top="82%" data-left="95%" data-size="30" data-desktop-only="true"></span>
+    <span class="floating-emoji" data-emoji="🌤️" data-top="8%" data-left="88%" data-size="30"></span>
+    <span class="floating-emoji" data-emoji="🫧" data-top="90%" data-left="10%" data-size="26"></span>
 
-  <header class="header">
-    <div class="logo">🗣️ <span>Say It Back</span></div>
+    <header class="navbar">
+      <div class="navbar-inner">
+        <a href="#" class="brand">
+          <span class="brand-icon">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14 7a2 2 0 0 1 2 2v4a2 2 0 0 0 2 2h2" />
+              <path d="M4 7a2 2 0 0 1 2 2v4a2 2 0 0 0 2 2h2" />
+              <path d="M20 17a2 2 0 1 0 0-4 2 2 0 0 0 0 4z" />
+              <path d="M8 17a2 2 0 1 0 0-4 2 2 0 0 0 0 4z" />
+            </svg>
+          </span>
+          <span class="brand-name">Say It Back</span>
+        </a>
 
-    <div class="emoji-bar">
-      <span title="Friendly">😊</span>
-      <span title="Neutral">😐</span>
-      <span title="Confusing">🤔</span>
-      <span title="Helpful">💡</span>
-      <span title="Rephrase">🔁</span>
-    </div>
+        <nav class="nav-emojis" aria-hidden="true">
+          <span class="nav-emoji" data-emoji="😊"></span>
+          <span class="nav-emoji" data-emoji="🤔"></span>
+          <span class="nav-emoji" data-emoji="💡"></span>
+          <span class="nav-emoji" data-emoji="🔄"></span>
+        </nav>
 
-    <div class="actions">
-      <button class="btn-outline">Help</button>
-      <button class="btn-primary" id="loginBtn">Login</button>
-      <button class="btn-outline" id="logoutBtn" style="display: none;">Logout</button>
-    </div>
-</header>
-
-  <main class="container">
-    <section class="card">
-      <h2>Say It Back</h2>
-      <p class="subtitle" id="subheading">See how your message sounds to others</p>
-      <textarea id="userInput" placeholder="Type something you want to say…"></textarea>
-      <div class="card-footer">
-        <button id="analyzeBtn2">Analyze</button>
-      </div>
-    </section>
-
-    <section class="card">
-      <h2>Analysis</h2>
-      <div class="badges"></div>
-
-      <div class="section-label">Tone</div>
-      <p id="toneOut">...</p>
-
-      <div class="section-label">Intent</div>
-      <p id="intentOut">...</p>
-
-      <div class="section-label">Impact</div>
-      <p id="impactOut">...</p>
-
-      <div class="section-label">Suggested Rewrite</div>
-<div class="output-box" style="position: relative; background: rgba(255, 255, 255, 0.05);border: 1px solid rgba(255, 255, 255, 0.1); cursor: pointer; transition: all 0.2s ease; padding: 1.5rem; border-radius: 8px; border: 0.1px solid #ddd; margin-top: 5px;">
-  <p id="rewriteOut" style="margin: 0; padding-right: 60px; color: white;">Your improved message will appear here…</p>
-  
-  <button onclick="copyRewrite()" class="btn-outline" style="position: absolute; top: 10px; right: 10px; font-size: 0.7rem; padding: 4px 8px; cursor: pointer;">Copy</button>
-</div>
-    </section>
-
-    <section class="card history">
-  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
-    <h2 id = "historyHeading" style="margin-left: 200px;">History</h2>
-    <button class="btn-outline" onclick="clearHistory()">
-      🗑️ Clear All
-    </button>
-  </div>
-  
-  <div id="historyList">No messages yet.</div>
-</section>
-  </main>
-  <script type="module">
-  import { initializeApp } from "https://www.gstatic.com/firebasejs/12.11.0/firebase-app.js";
-  import { getAnalytics } from "https://www.gstatic.com/firebasejs/12.11.0/firebase-analytics.js";
-  import { getAuth, signInWithPopup, GoogleAuthProvider, signOut } from "https://www.gstatic.com/firebasejs/12.11.0/firebase-auth.js";
-  //const textInput = document.querySelector("#userInput").value;//
-
-  const firebaseConfig = {
-    apiKey: "AIzaSyA8u32r0abNOlKmuBahmDp1p6Q0eQojv60",
-    authDomain: "say-it-back.firebaseapp.com",
-    projectId: "say-it-back",
-    storageBucket: "say-it-back.firebasestorage.app",
-    messagingSenderId: "400702970582",
-    appId: "1:400702970582:web:411a5c9263b2697a05c777",
-    measurementId: "G-82TEX8HJZP"
-  };
-
-  // Initialize Firebase & Auth
-  const app = initializeApp(firebaseConfig);
-  const analytics = getAnalytics(app);
-  const auth = getAuth(app);
-
-  // 3. UI element references
-  const loginBtn = document.getElementById("loginBtn");
-  const logoutBtn = document.getElementById("logoutBtn");
-  const analyzeBtn2 = document.getElementById("analyzeBtn2");
-
-  // 4. The Complete & Validated Analysis Logic
-  async function analyzeText() {
-    const input = document.getElementById("userInput").value;
-    if (!input) return alert("Please type something first!");
-
-    const subtitleEl = document.getElementById("subheading");
-    const originalBtnText = analyzeBtn2.textContent;
-
-    try {
-      analyzeBtn2.disabled = true;
-      analyzeBtn2.textContent = "Analyzing..";
-      if (subtitleEl) subtitleEl.textContent = "Processing your message...";
-
-      // 🚀 New live Render URL 
-const response = await fetch('https://say-it-back-backend.onrender.com/analyze', {
-    method: 'POST',
-    headers: {
-        'Content-Type': 'application/json'
-    },
-    body: JSON.stringify({ text: input })
-});
-
-      if (!response.ok) throw new Error("Server error");
-
-const data = await response.json(); // 👈 Use 'response' instead of 'res'
-
-      // text output containers
-      document.getElementById("toneOut").textContent = data.tone || "...";
-      document.getElementById("intentOut").textContent = data.intent || "...";
-      document.getElementById("impactOut").textContent = data.impact || "...";
-      
-      const finalRewrite = data.rewrite || data.suggestedRewrite || data.Rewrite || data.SuggestedRewrite;
-      
-      const rewriteElement = document.getElementById("rewriteOut");
-      if (finalRewrite) {
-          rewriteElement.textContent = finalRewrite;
-          rewriteElement.style.color = "white"; // Make sure it isn't rendering invisibly!
-      } else {
-          rewriteElement.textContent = "AI did not generate a rewrite for this message.";
-      }
-
-      // Badge logic
-      const badgeContainer = document.querySelector(".badges");
-      if (badgeContainer && data.tone) {
-        const toneLower = data.tone.toLowerCase();
-        let color = toneLower.includes("hostile") || toneLower.includes("aggressive") ? "#ff4757" : "#2ed573";
-        badgeContainer.innerHTML = `<span class="badge" style="background:${color}">${data.tone.split(',')[0]}</span>`;
-      }
-
-      let savedHistory = JSON.parse(localStorage.getItem("sayItBackHistory") || "[]");
-      savedHistory.unshift({ text: input, tone: data.tone, time: new Date().toLocaleTimeString() });
-      localStorage.setItem("sayItBackHistory", JSON.stringify(savedHistory.slice(0, 10)));
-      
-      renderHistory();
-
-    } catch (err) {
-      console.error("Connection Error:", err);
-      alert("Make sure your backend server is running on port 3001!");
-    } finally {
-      analyzeBtn2.disabled = false;
-      analyzeBtn2.textContent = originalBtnText;
-      if (subtitleEl) subtitleEl.textContent = "See how your message sounds to others";
-    }
-  }
-
-  // 5. Copy to Clipboard Function with High-End Toast
-  function copyRewrite() {
-    const text = document.getElementById("rewriteOut").textContent;
-    if (text && !text.includes("Your improved message")) {
-      navigator.clipboard.writeText(text).then(() => {
-        // High-end, self-dismissing success toast
-        Swal.fire({
-          icon: 'success',
-          title: 'Copied to clipboard!',
-          background: '#1a1f2c',
-          color: '#fff',
-          timer: 1500, // Closes on its own in 1.5 seconds
-          showConfirmButton: false,
-          toast: true, // Makes it a small toast rather than a giant modal
-          position: 'top-end' // Floats it neatly in the corner
-        });
-      }).catch(err => {
-        console.error('Could not copy text: ', err);
-        Swal.fire({
-          icon: 'error',
-          title: 'Oops...',
-          text: 'Failed to copy text.',
-          background: '#1a1f2c',
-          color: '#fff'
-        });
-      });
-    }
-  }
-
-  // 6. History Functions
-  function clearHistory() {
-    Swal.fire({
-      title: 'Are you sure?',
-      text: "This will permanently delete your entire message history!",
-      icon: 'warning',
-      background: '#1a1f2c',
-      color: '#fff',
-      showCancelButton: true,
-      confirmButtonColor: '#ff4757',
-      cancelButtonColor: '#3085d6',
-      confirmButtonText: 'Yes, clear it!',
-      cancelButtonText: 'Cancel'
-    }).then((result) => {
-      if (result.isConfirmed) {
-        localStorage.removeItem("sayItBackHistory");
-        renderHistory();
-        
-        Swal.fire({
-          icon: 'success',
-          title: 'Cleared!',
-          text: 'Your history has been deleted.',
-          background: '#1a1f2c',
-          color: '#fff',
-          timer: 2000,
-          showConfirmButton: false
-        });
-      }
-    });
-  }
-  
-  // 7. High-End Custom Logout Popup
-  logoutBtn.onclick = () => {
-    Swal.fire({
-      title: 'Are you sure?',
-      text: "You will need to sign back in to use all features.",
-      icon: 'warning',
-      background: '#1a1f2c',
-      color: '#fff',
-      showCancelButton: true,
-      confirmButtonColor: '#ff4757', // High-end red for destructive actions
-      cancelButtonColor: '#3085d6',
-      confirmButtonText: 'Yes, log me out!',
-      cancelButtonText: 'Cancel'
-    }).then((result) => {
-      // If the user clicked "Yes, log me out!"
-      if (result.isConfirmed) {
-        signOut(auth).then(() => {
-          localStorage.removeItem("username");
-          updateAuthUI(null);
-          
-          // Show a quick success message after logging out
-          Swal.fire({
-            icon: 'success',
-            title: 'Logged Out!',
-            text: 'You have been successfully signed out.',
-            background: '#1a1f2c',
-            color: '#fff',
-            timer: 2000,
-            showConfirmButton: false
-          });
-        }).catch((error) => {
-          console.error(error);
-          Swal.fire({
-            icon: 'error',
-            title: 'Oops...',
-            text: 'Something went wrong during logout.',
-            background: '#1a1f2c',
-            color: '#fff'
-          });
-        });
-      }
-    });
-  };
-
-  function renderHistory() {
-    const historyList = document.getElementById("historyList");
-    if (!historyList) return;
-
-    const savedHistory = JSON.parse(localStorage.getItem("sayItBackHistory") || "[]");
-    if (savedHistory.length === 0) {
-      historyList.innerHTML = "No messages yet.";
-      return;
-    }
-
-    // Force top alignment and vertical list
-    historyList.style.display = "flex";
-    historyList.style.flexDirection = "column";
-    historyList.style.justifyContent = "flex-start";
-    historyList.style.gap = "15px";
-    historyList.style.width = "100%";
-
-    historyList.innerHTML = savedHistory.map(item => `
-      <div class="history-item" style="padding: 15px; border-radius: 8px; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.1); width: 100%; box-sizing: border-box;">
-        <small style="opacity:0.5; display: block; margin-bottom: 5px;">${item.time}</small>
-        <span style="font-weight: bold; color: #fff;">You:</span> ${item.text}<br>
-        <div style="color: #818cf8; font-size: 0.9rem; margin-top: 5px;">${item.tone}</div>
-      </div>`).join('');
-  }
-
-  // 7. High-End Custom Google Login Popup
-  loginBtn.onclick = () => {
-    Swal.fire({
-      title: 'Sign in to Say It Back',
-      text: 'Choose your preferred login method:',
-      background: '#1a1f2c',
-      color: '#fff',
-      showCancelButton: true,
-      showConfirmButton: false,
-      cancelButtonColor: '#ff4757',
-      cancelButtonText: 'Cancel',
-      html: `
-        <div style="display: flex; flex-direction: column; gap: 12px; margin-top: 20px;">
-          <button id="googleLogin" style="background: #fff; color: #000; padding: 12px; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 10px;">
-             Sign in with Google
+        <div class="nav-actions">
+          <button class="btn-ghost" type="button">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10" />
+              <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" />
+              <path d="M12 17h.01" />
+            </svg>
+            Help
+          </button>
+          <button class="btn-solid" type="button">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4" />
+              <polyline points="10 17 15 12 10 7" />
+              <line x1="15" y1="12" x2="3" y2="12" />
+            </svg>
+            Login
           </button>
         </div>
-      `,
-      didOpen: () => {
-        // Trigger actual secure Google popup
-        document.getElementById('googleLogin').onclick = () => {
-          const provider = new GoogleAuthProvider();
-          
-          signInWithPopup(auth, provider)
-            .then((result) => {
-              const user = result.user;
-              localStorage.setItem("username", user.displayName);
-              updateAuthUI(user.displayName);
-              Swal.close();
-              Swal.fire({ icon: 'success', title: 'Welcome!', text: `Logged in as ${user.displayName}`, background: '#1a1f2c', color: '#fff', timer: 2000, showConfirmButton: false });
-            })
-            .catch((error) => {
-              console.error(error);
-              Swal.fire({ icon: 'error', title: 'Oops...', text: 'Failed to log in with Google.', background: '#1a1f2c', color: '#fff' });
-            });
-        };
-      }
-    });
-  };
-
-  logoutBtn.onclick = () => {
-    if (confirm("Are you sure you want to log out?")) {
-      signOut(auth).then(() => {
-        localStorage.removeItem("username");
-        updateAuthUI(null);
-      });
-    }
-  };
-
-  // 7. High-End Custom Logout Popup
-  logoutBtn.onclick = () => {
-    Swal.fire({
-      title: 'Are you sure?',
-      text: "You will need to sign back in to use all features.",
-      icon: 'warning',
-      background: '#1a1f2c',
-      color: '#fff',
-      showCancelButton: true,
-      confirmButtonColor: '#ff4757', // High-end red for destructive actions
-      cancelButtonColor: '#3085d6',
-      confirmButtonText: 'Yes, log me out!',
-      cancelButtonText: 'Cancel'
-    }).then((result) => {
-      // If the user clicked "Yes, log me out!"
-      if (result.isConfirmed) {
-        signOut(auth).then(() => {
-          localStorage.removeItem("username");
-          updateAuthUI(null);
-          
-          // Show a quick success message after logging out
-          Swal.fire({
-            icon: 'success',
-            title: 'Logged Out!',
-            text: 'You have been successfully signed out.',
-            background: '#1a1f2c',
-            color: '#fff',
-            timer: 2000,
-            showConfirmButton: false
-          });
-        }).catch((error) => {
-          console.error(error);
-          Swal.fire({
-            icon: 'error',
-            title: 'Oops...',
-            text: 'Something went wrong during logout.',
-            background: '#1a1f2c',
-            color: '#fff'
-          });
-        });
-      }
-    });
-  };
-
-  function updateAuthUI(name) {
-    if (name) {
-      loginBtn.style.display = "none";
-      logoutBtn.style.display = "inline-block";
-      logoutBtn.textContent = `Logout (${name})`;
-    } else {
-      loginBtn.style.display = "inline-block";
-      logoutBtn.style.display = "none";
-      loginBtn.textContent = "Login";
-    }
-  }
-
-  // 8. Modal & Event Listeners
-  function openHelp() { document.getElementById("helpModal").style.display = "flex"; }
-  function closeHelp() { document.getElementById("helpModal").style.display = "none"; }
-  
-  function showTab(tabId) {
-    document.getElementById('tab-guide').style.display = tabId === 'guide' ? 'block' : 'none';
-    document.getElementById('tab-tips').style.display = tabId === 'tips' ? 'block' : 'none';
-    document.getElementById('btn-guide').classList.toggle('active', tabId === 'guide');
-    document.getElementById('btn-tips').classList.toggle('active', tabId === 'tips');
-  }
-
-  // Need to use window scoping since we are in a module
-  window.openHelp = openHelp;
-  window.closeHelp = closeHelp;
-  window.showTab = showTab;
-  window.copyRewrite = copyRewrite;
-  window.clearHistory = clearHistory;
-
-  analyzeBtn2.addEventListener("click", analyzeText);
-  
-  const helpTrigger = document.querySelector(".actions .btn-outline");
-  if(helpTrigger) helpTrigger.onclick = openHelp;
-
-  // 9. Onload Initialization
-  const savedName = localStorage.getItem("username");
-  updateAuthUI(savedName);
-  renderHistory();
-</script>
-
-<div id="helpModal" class="modal-overlay">
-    <div class="modal-card">
-      <button onclick="closeHelp()" style="float:right; background:none; border:none; color:inherit; font-size:1.5rem; cursor:pointer;">&times;</button>
-      <div style="margin-bottom: 1rem;">
-        <button class="tab-btn active" id="btn-guide" onclick="showTab('guide')">Guide</button>
-        <button class="tab-btn" id="btn-tips" onclick="showTab('tips')">Tips</button>
       </div>
-      <div id="tab-guide">
-        <h3>How it works</h3>
-        <p>Type your message and click 'Say it back'. Our AI analyzes the "vibe" so you don't accidentally sound like a jerk.</p>
+    </header>
+
+    <main class="main">
+      <div class="cards-grid">
+        <!-- Card 1: Input -->
+        <article class="card tilt-card">
+          <div class="card-spotlight"></div>
+          <div class="card-content">
+            <div class="card-header">
+              <div class="card-title">
+                <span class="card-title-icon">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 11.5a8.38 8.38 0 0 1-8.5 8.5 8.38 8.38 0 0 1-4-1.1L3 21l1.9-5.7A8.38 8.38 0 0 1 3 11.5a8.5 8.5 0 0 1 17-1z" />
+                  </svg>
+                </span>
+                <h2>Say It Back</h2>
+              </div>
+            </div>
+            <div class="card-body input-body">
+              <p class="input-subtitle">See how your message sounds to others</p>
+              <textarea
+                id="message-input"
+                class="message-input"
+                placeholder="Type something you want to say..."
+              ></textarea>
+              <div class="input-footer">
+                <span id="char-counter" class="char-counter">0 characters</span>
+                <button id="analyze-btn" class="btn-analyze" type="button" disabled>
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M15 4V2M15 16v-2M8 9h2M20 9h2M17.8 11.8 19 13M15 9h0M17.8 6.2 19 5M12.2 6.2 11 5M6.2 6.2 5 5M5.4 14.4 4 15.8M12.2 11.8l1.4 1.4M9.5 21l4-10" />
+                  </svg>
+                  Analyze
+                </button>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- Card 2: Analysis -->
+        <article class="card tilt-card">
+          <div class="card-spotlight"></div>
+          <div class="card-content">
+            <div class="card-header">
+              <div class="card-title">
+                <span class="card-title-icon">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="11" cy="11" r="7" />
+                    <path d="m20 20-3-3" />
+                  </svg>
+                </span>
+                <h2>Analysis</h2>
+              </div>
+            </div>
+            <div id="analysis-body" class="card-body analysis-body"></div>
+          </div>
+        </article>
+
+        <!-- Card 3: History -->
+        <article class="card tilt-card card-history">
+          <div class="card-spotlight"></div>
+          <div class="card-content">
+            <div class="card-header">
+              <div class="card-title">
+                <span class="card-title-icon">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="10" />
+                    <polyline points="12 6 12 12 16 14" />
+                  </svg>
+                </span>
+                <h2>History</h2>
+              </div>
+              <div id="history-actions" class="history-actions"></div>
+            </div>
+            <div id="history-body" class="card-body history-body"></div>
+          </div>
+        </article>
       </div>
-      <div id="tab-tips" style="display:none;">
-        <h3>Tone Tips</h3>
-        <ul>
-          <li>Avoid "..." at the end of short sentences.</li>
-          <li>Sarcasm is hard for AI (and humans) to read!</li>
-          <li>Use emojis to soften direct requests.</li>
-        </ul>
-      </div>
-    </div>
-  </div>
-  
+    </main>
+
+    <script type="module" src="/src/main.js"></script>
   </body>
 </html>
