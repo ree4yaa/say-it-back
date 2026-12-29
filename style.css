@@ -73,26 +73,24 @@ p{
   }
 }
 
-/* Header */
-.header {
-  width: 100%;
-  min-height: 76px;
+/* Navbar */
+.navbar {
   position: sticky;
   top: 0;
-  background: rgba(5, 7, 15, 0.75);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-  padding: 1rem 2rem;
+  background: #ffffff;
+  border-bottom: 1px solid rgba(226, 220, 255, 0.7);
+  z-index: 30;
+}
+
+.navbar-inner {
+  position: relative;
+  max-width: 80rem;
+  margin: 0 auto;
+  height: 4rem;
+  padding: 0 1.25rem;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  z-index: 100;
-}
-
-.header-left {
-  display: flex;
-  gap: 16px;
 }
 
 .logo {
