@@ -808,7 +808,7 @@ p{
 .e6 { top: 38%; right: 3%; animation-delay: -2.1s; }
 .e7 { top: 64%; right: 6%; animation-delay: -3.3s; }
 .e8 { bottom: 14%; right: 4%; animation-delay: -4.5s; }
-.e9 { bottom: 0%; right: 20%; animation-delay: -0.9s; }
+.e9 { bottom: 10%; right: 20%; animation-delay: -0.9s; }
 
 @keyframes emojiFloat {
   0%, 100% { transform: translateY(0px) rotate(-3deg); }
