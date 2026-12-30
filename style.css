@@ -808,7 +808,11 @@ p{
 .e6 { top: 38%; right: 3%; animation-delay: -2.1s; }
 .e7 { top: 64%; right: 6%; animation-delay: -3.3s; }
 .e8 { bottom: 14%; right: 4%; animation-delay: -4.5s; }
-.e9 { bottom: 10%; right: 20%; animation-delay: -0.9s; }
+.e9 { bottom: 5%; right: 20%; animation-delay: -0.9s; }
+.e10{ bottom: 5%; left: 20%; animation-delay: -1.2s; }
+.e11{bottom: 20%; left: 30%; animation-delay: 0s; }
+.e12{bottom: 10%; left: 45%; animation-delay: -4.6s; }
+.e13{bottom: 15%; right: 35%; animation-delay: -3.4s; }
 
 @keyframes emojiFloat {
   0%, 100% { transform: translateY(0px) rotate(-3deg); }
