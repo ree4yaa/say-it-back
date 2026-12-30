@@ -1,17 +1,15 @@
 {
   "name": "say-it-back",
+  "private": true,
   "version": "1.0.0",
-  "description": "",
-  "main": "analyze.js",
   "type": "module",
   "scripts": {
-    "dev": "node --watch api/analyze.js",
-    "start": "node api/analyze.js"
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
   },
-  "dependencies": {
-    "@google/generative-ai": "^0.11.5",
-    "cors": "^2.8.5",
-    "dotenv": "^16.6.1",
-    "express": "^4.22.1"
+  "dependencies": {},
+  "devDependencies": {
+    "vite": "^7.3.7"
   }
 }
