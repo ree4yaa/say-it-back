@@ -1,68 +1,135 @@
-import express from "express";
-import cors from "cors";
-import dotenv from "dotenv";
-import { GoogleGenerativeAI } from "@google/generative-ai";
+const ACRONYMS = new Set(['ASAP', 'EOD', 'FYI', 'ETA', 'TBH', 'IMO', 'RSVP']);
 
-dotenv.config();
-console.log("Key loaded:", process.env.GEMINI_API_KEY ? "Yes" : "No");
+const HARSH_WORDS = ['annoying', 'stupid', 'useless', 'idiotic', 'idiot', 'ridiculous', 'pathetic'];
+const PASSIVE_MARKERS = ['whatever', 'as i said', 'per my last', 'fine then', 'obviously', 'i guess', 'forget it'];
+const POLITE_MARKERS = ['please', 'thank you', 'thanks', 'could you', 'would you', 'appreciate', 'kindly'];
+const URGENT_MARKERS = ['urgent', 'asap', 'deadline', 'immediately', 'right away', 'overdue', 'due yesterday'];
 
-const app = express();
-app.use(cors());
-app.use(express.json());
+function countMatches(text, phrases) {
+  return phrases.reduce((n, p) => (text.includes(p) ? n + 1 : n), 0);
+}
 
-app.get('/', (req, res) => {
-  res.send("The Analyze API is alive! Send a POST request to /analyze to use it.");
-});
+function detectTone(text) {
+  const words = text.split(/\s+/).filter(Boolean);
+  const shouty = words.filter((w) => w.length > 3 && w === w.toUpperCase() && /[A-Z]/.test(w)).length;
+  const exclamations = (text.match(/!/g) || []).length;
+  const harsh = countMatches(text, HARSH_WORDS);
+  const passive = countMatches(text, PASSIVE_MARKERS);
+  const polite = countMatches(text, POLITE_MARKERS);
+  const urgent = countMatches(text, URGENT_MARKERS);
 
-const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
+  if (harsh > 0 || (shouty >= 2 && exclamations >= 1)) return 'aggressive';
+  if (passive >= 2 || (passive >= 1 && exclamations >= 2)) return 'passive';
+  if (urgent >= 1 && polite === 0) return 'urgent';
+  if (polite >= 2) return 'polite';
+  return 'neutral';
+}
 
-const model = genAI.getGenerativeModel({ 
-  model: "gemini-2.5-flash"
-});
+const TONE_LABELS = {
+  aggressive: 'Frustrated and forceful',
+  passive: 'Passive-aggressive and dismissive',
+  urgent: 'Pressing and impatient',
+  polite: 'Warm and courteous',
+  neutral: 'Neutral and informative',
+};
 
-app.post("/analyze", async (req, res) => {
-  const { text } = req.body; // This is correct
-  
-  const prompt = `
-Analyze the following message for Tone, Intent, and Impact. 
-Provide the response as a JSON object with keys: "tone", "intent", "impact", and "rewrite".
+const IMPACTS = {
+  aggressive:
+    'The recipient may feel attacked and go on the defensive, focusing on the tone rather than the actual request. They might deprioritise the request or respond defensively.',
+  passive:
+    'Sarcasm and dismissive phrasing create distance. The recipient likely senses the frustration but may feel unsure what you actually want them to do, slowing things down.',
+  urgent:
+    'The urgency is clear, but without a courteous frame it can read as demanding. The recipient may comply, yet the interaction feels transactional rather than collaborative.',
+  polite:
+    'The message is friendly and easy to receive. The request still comes through clearly, and the recipient is likely to respond positively and promptly.',
+  neutral:
+    'The message communicates its point without strong emotional charge. It is clear, though a touch of warmth could make it feel more engaging to the recipient.',
+};
 
-CRITICAL INSTRUCTIONS FOR LANGUAGE:
-1. Use simple, plain, everyday conversational English.
-2. Do NOT use complicated, academic, or corporate jargon.
-3. Explain the tone and impact as if you are talking to a middle school student.
-4. Keep the explanations short and direct (maximum 1-2 sentences per section).
+function detectIntent(text, tone) {
+  const isQuestion = /\?/.test(text);
+  const isRequest = /\b(can you|could you|would you|please|send|share|need|follow up|update)\b/i.test(text);
+  const isComplaint = tone === 'aggressive' || tone === 'passive';
 
-CRITICAL INSTRUCTIONS FOR THE REWRITE:
-5. You MUST provide a suggested rewrite under the "rewrite" key. Do not leave it blank.
-6. If the user's message is in Hinglish (a mix of Hindi and English like "kya hua"), provide a polite and improved rewrite in that same Hinglish style (e.g., "kya hua sab theek hai?"). 
-7. Do not translate the message to pure English unless requested.
+  if (isComplaint && isRequest)
+    return 'Voicing frustration while pushing for a deliverable or update — the underlying ask is action, but it is wrapped in complaint.';
+  if (isComplaint)
+    return 'Expressing dissatisfaction. There is an implied demand for change, but the actual request is never stated directly.';
+  if (isRequest && isQuestion)
+    return 'Making a request framed as a question, seeking both an action and confirmation that it can be done.';
+  if (isRequest) return 'Requesting an action or deliverable and nudging the recipient to respond.';
+  if (isQuestion) return 'Asking for information and awaiting a response from the recipient.';
+  return 'Sharing information or an observation, with an implicit expectation that the recipient takes note.';
+}
 
-Return ONLY the raw JSON. Do not include any extra words outside the JSON structure.
+const SOFTENERS = [
+  [/\bannoying\b/gi, 'frustrating'],
+  [/\bstupid\b/gi, 'unclear'],
+  [/\buseless\b/gi, 'not helpful'],
+  [/\bidiot(ic)?\b/gi, 'unreasonable'],
+  [/\bridiculous\b/gi, 'difficult'],
+  [/\bpathetic\b/gi, 'disappointing'],
+  [/\basap\b/gi, 'as soon as possible'],
+  [/\bneeded that report like yesterday\b/gi, 'was hoping to receive that report yesterday'],
+  [/\bneeded it like yesterday\b/gi, 'was hoping to receive it yesterday'],
+  [/\bneeded ([^,.!?]+) like yesterday\b/gi, 'was hoping to receive $1 yesterday'],
+  [/\bthis is getting\b/gi, "I'm finding this"],
+  [/\byou never\b/gi, "I haven't yet seen"],
+  [/\byou always\b/gi, 'I often see'],
+  [/\bwhatever\b/gi, ''],
+  [/\bhurry up\b/gi, 'move at a steady pace'],
+  [/\bcan'?t you\b/gi, 'could you'],
+  [/\bi need ([^,.!?]+) (now|right now)\b/gi, 'I need $1 soon'],
+  [/\bwoke up on the wrong side\b/gi, ''],
+];
 
-Message to analyze: "${text}"
-`;
+function buildRewrite(raw, tone) {
+  let text = raw.trim().replace(/\s+/g, ' ');
 
-  try {
-    const result = await model.generateContent(prompt);
-    const response = await result.response;
-    let reply = response.text();
+  text = text.replace(/\b(lol|lmao|omg|honestly|like,)\b/gi, '');
+  text = text.replace(/\b(um+|uh+|er+)\b(?=\s|$)/gi, '');
+  text = text.replace(/\b[A-Z]{4,}\b/g, (w) => (ACRONYMS.has(w) ? w : w.charAt(0) + w.slice(1).toLowerCase()));
+  text = text.replace(/!{2,}/g, '!').replace(/\?{2,}/g, '?');
 
-    // Remove markdown formatting that Gemini loves to add
-    const cleanReply = reply.replace(/```json|```/g, "").trim();
-
-    console.log("Gemini sent back:", cleanReply);
-    
-    res.json(JSON.parse(cleanReply));
-  } catch (err) {
-    res.status(500).json({
-      tone: "Error",
-      intent: "Error",
-      impact: "Error",
-      rewrite: "Model could not analyze. Try again!!"
-    });
+  for (const [pattern, replacement] of SOFTENERS) {
+    text = text.replace(pattern, replacement);
   }
-});
 
-const PORT = process.env.PORT || 3001;
-app.listen(3001, () => console.log("Running at http://localhost:3001"));
+  text = text
+    .replace(/\s{2,}/g, ' ')
+    .replace(/\s+([,.!?])/g, '$1')
+    .replace(/,\s*,/g, ',')
+    .trim();
+
+  if (text.length > 0) {
+    text = text.charAt(0).toUpperCase() + text.slice(1);
+  }
+  if (text.length > 0 && !/[.!?]$/.test(text)) {
+    text += /[.!?]$/.test(raw.trim()) ? raw.trim().slice(-1) : '.';
+  }
+
+  const hasGreeting = /^(hi|hey|hello|dear|good (morning|afternoon|evening))\b/i.test(text);
+  const hasThanks = /\b(thanks|thank you|appreciate|cheers)\b/i.test(text);
+
+  let result = '';
+  if (!hasGreeting) result += 'Hi there, ';
+  result += text;
+
+  if (!hasThanks) {
+    if (tone === 'aggressive' || tone === 'passive') result += ' I appreciate your help with this — thanks for understanding.';
+    else if (tone === 'urgent') result += ' A quick update would be much appreciated — thanks!';
+    else result += ' Thanks so much!';
+  }
+
+  return result.replace(/\s{2,}/g, ' ').trim();
+}
+
+export function analyzeMessage(message) {
+  const tone = detectTone(message.toLowerCase());
+  return {
+    tone: TONE_LABELS[tone],
+    intent: detectIntent(message, tone),
+    impact: IMPACTS[tone],
+    rewrite: buildRewrite(message, tone),
+  };
+}
